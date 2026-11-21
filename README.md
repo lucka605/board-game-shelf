@@ -1,75 +1,129 @@
-# React + TypeScript + Vite
+# BoardGameShelf
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A frontend-only home for your board game collection: discover the right game for the table, record personal ratings, and keep track of games borrowed by friends. Built with a warm green, cream, and gold visual system, responsive layouts, and original CSS game-box artwork.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use a current Node.js version compatible with the installed Vite version (Node 22.12+ recommended) and npm.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+cd C:\Users\ASUS\Projects\board-game-shelf
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the local URL printed by Vite, usually http://localhost:5173. Enter any non-whitespace username and password. Please do not use a real password.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm run build
+npm run preview
 ```
+
+The production output is in `dist/`. A static host must redirect unknown paths to `index.html` so direct links and refreshes work with BrowserRouter.
+
+## Stack
+
+Vite, React, strict TypeScript, React Router, React Hook Form, Zod, `@hookform/resolvers`, Context API, Lucide icons, and responsive CSS. Vitest, React Testing Library, user-event, jsdom, and Playwright provide automated checks. Prettier formats the source. No backend, external database, or UI component library is used.
+
+## Features
+
+- Simulated login, persistent session, protected routes, password visibility toggle, and logout.
+- Eight existing realistic starter games seeded only when no collection exists.
+- Responsive cards with category, players, duration, personal rating, availability, and borrower information.
+- Combined case-insensitive title search, category, maximum duration, and player-count filters. Player count must fall inside the game's inclusive min/max range; maximum duration is inclusive.
+- One reusable validated form for creation and editing, with field-specific error messages.
+- Interactive star ratings, lending to a named borrower, and marking games returned.
+- Native modal delete confirmation with the game's title, initial Cancel focus, focus containment, Escape cancellation, and restoration of focus.
+- Loading, empty shelf, no results, missing game, invalid route, retry, success, and storage-error states.
+- Keyboard focus indicators, associated labels and error descriptions, live feedback, skip navigation, mobile layouts, and reduced-motion support. Statuses include text and icons rather than relying on color alone.
+
+## Routes
+
+| Route        | Access    | Purpose                                               |
+| ------------ | --------- | ----------------------------------------------------- |
+| `/login`     | Public    | Login; authenticated visitors are sent to `/`         |
+| `/`          | Protected | Collection, summaries, search, filters                |
+| `/games/new` | Protected | Add a game                                            |
+| `/games/:id` | Protected | Details, editing, rating, lending, deletion           |
+| Other URLs   | Public    | Helpful page-not-found view linking to the collection |
+
+Protected direct URLs redirect signed-out users to `/login`. Signed-in users can navigate directly to all protected URLs and refresh them.
+
+## Folder structure
+
+```text
+src/
+  components/     Login, layout, cards/artwork, reusable forms, route guard, dialog
+  context/        AuthContext provider and shared context definition
+  hooks/          useAuth, useGames, useLocalStorage
+  lib/            Async persistence API, shared schemas, filtering
+  pages/          Login, shelf, add game, details
+  test/           API, schema, integration, and storage-hook tests
+  types/          Game, Category, Lending, CreateGame
+  App.tsx         Routes and providers
+  App.css         Responsive application/component styles
+  index.css       Tokens, base styles, reusable controls
+  main.tsx        StrictMode entry point
+e2e/              Real-browser workflow and responsive checks
+```
+
+## Data model
+
+```ts
+type Category = 'Strategy' | 'Family' | 'Party' | 'Co-op' | 'Abstract'
+type Lending =
+  { status: 'available' } | { status: 'lent'; to: string; since: string }
+interface Game {
+  id: string
+  title: string
+  players: { min: number; max: number }
+  durationMinutes: number
+  category: Category
+  rating: 1 | 2 | 3 | 4 | 5
+  lending: Lending
+  createdAt: string
+}
+type CreateGame = Omit<Game, 'id' | 'createdAt'>
+```
+
+Shared Zod schemas validate forms, stored records, and API submissions: title 2–60 trimmed characters; integer player counts with minimum 1 and maximum at least minimum; integer duration 5–600; allowed category; rating 1–5. Lending requires a trimmed borrower name of 2–40 characters and a real ISO calendar date (`YYYY-MM-DD`) no later than the browser's local date. Created timestamps are ISO datetimes and IDs use `crypto.randomUUID()`.
+
+## Persistence and hooks
+
+All direct game-storage access lives in `src/lib/api.ts`. Its Promise-based `list`, `getById`, `create`, `update`, and `remove` methods can later be replaced with HTTP calls while retaining the UI interface. Updates preserve identity and creation time. Missing reads return `undefined`; missing updates/deletes reject.
+
+`board-game-shelf-games` stores a JSON array, retaining the original project's key and seed games. A missing key seeds eight games; an empty array stays empty. Reloading does not overwrite existing games. Reads validate JSON and record shape, including duplicate IDs. Invalid data is preserved and a useful error is displayed; storage permission/quota failures also surface to users. To recover damaged data, export its raw value using browser developer tools before repairing it. Removing the key deliberately will seed the starter collection on the next API read.
+
+`useGames` uses an external in-memory store shared across mounted consumers, deduplicates pending list requests, and reconciles successful CRUD operations. `useSyncExternalStore` handles subscriptions without calling React state setters after a hook consumer unmounts. Storage events refresh game data from other tabs. Retry buttons explicitly refresh failed loads.
+
+`useLocalStorage<T>` safely parses and writes JSON for a stable key, supports functional updates, preserves the last successful value on write failure, exposes an error, and accepts an optional runtime type guard. JSON alone cannot prove a generic type; provide a guard when stored data needs runtime validation. `useAuth` requires its Context provider and exposes the user, token, login, logout, and persistence error.
+
+`board-game-shelf-session` stores a validated JSON `{ user, token }` object. Logout replaces it with `null`, clearing the active session without deleting the collection. Passwords are never stored. The old starter's raw `user`/`token` entries are unused; users of that prototype sign in once with the new implementation.
+
+## Simulated authentication
+
+This is a demonstration, not real security. Any non-empty credentials are accepted, the token is a local random identifier, and the user can inspect or change browser storage. All demo accounts share the same collection within a browser origin. There is no server-side authorization, password verification, account isolation, encryption, or cross-device sync.
+
+## Verification
+
+```sh
+npx tsc --noEmit
+npx tsc --noEmit -p tsconfig.app.json
+npx tsc --noEmit -p tsconfig.node.json
+npm run lint
+npm run build
+npm test
+npm run test:e2e
+```
+
+The bare TypeScript command checks the solution entry configuration; the project-specific commands and production build actually check application, test, and configuration sources. `npm run test:watch` starts Vitest in watch mode. `npm run format` formats maintained source and documentation.
+
+Playwright starts Vite automatically. On this Windows project it uses installed Chrome when available. Otherwise install Chromium with `npx playwright install chromium`, or set `BROWSER_PATH` to your browser executable. Screenshots are saved under the ignored `test-results/` directory. Integration tests cover login validation and persistence, route guarding, all CRUD actions, ratings, lending/returns, modal cancellation, invalid IDs, and combined filtering. API/schema tests additionally cover seeding, corrupt data, storage failures, and boundary validation. Browser tests check reload persistence, keyboard cancellation, console errors, and viewport overflow at 375px and 320px.
+
+## Limitations and brief availability
+
+The referenced 18-page `BoardGameShelf - Project brief (EN) (raster).pdf` was unavailable in the project and searched locations. Implementation follows the complete pasted task. Any extra PDF-only instructions, assessment criteria, examples, or exact reference layouts remain unverified.
+
+Data is local to one browser origin; clearing browser data removes it. Concurrent writes from separate tabs use last-write-wins behavior. Auth state does not actively synchronize across already-open tabs. Custom storage migrations beyond the existing game schema are not provided. Fonts are fetched from Google Fonts when available, with system fallbacks when offline. The game artwork is decorative CSS rather than official product imagery. Browser automation was run in Chrome; Firefox, Safari, and assistive-technology combinations were not tested.
+
+See `IMPLEMENTATION.md` for the delivery inventory and verification results.

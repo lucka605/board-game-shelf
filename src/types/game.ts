@@ -1,10 +1,4 @@
-
-export type Category =
-  | 'Strategy'
-  | 'Family'
-  | 'Party'
-  | 'Co-op'
-  | 'Abstract'
+export type Category = 'Strategy' | 'Family' | 'Party' | 'Co-op' | 'Abstract'
 
 export type Lending =
   | { status: 'available' }
