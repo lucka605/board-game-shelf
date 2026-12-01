@@ -1,6 +1,6 @@
 # BoardGameShelf implementation report
 
-Completed in `C:\Users\ASUS\Projects\board-game-shelf` on 21 November 2026.
+Application implementation completed on 21 November 2026.
 
 ## Delivered
 
@@ -67,9 +67,14 @@ Authentication is simulated, with no real security or account isolation. Data is
 ## Run
 
 ```powershell
-cd C:\Users\ASUS\Projects\board-game-shelf
+git clone https://github.com/lucka605/board-game-shelf.git
+cd board-game-shelf
 npm install
 npm run dev
 ```
 
 Open the local URL printed by Vite and use any non-empty username and password. Do not use a real password. For production, run `npm run build` and serve `dist/` with a history fallback to `index.html`.
+
+## GitHub publication
+
+Prepared on 1 December 2026: portable clone/run instructions, committed desktop/login/mobile screenshots, CI status badge, a read-only GitHub Actions workflow for typecheck/lint/build/unit/browser checks, a reusable `npm run typecheck` script, and environment-file exclusions. The GitLab remote is retained; GitHub uses the separate `github` remote.

@@ -1,14 +1,37 @@
 # BoardGameShelf
 
-A frontend-only home for your board game collection: discover the right game for the table, record personal ratings, and keep track of games borrowed by friends. Built with a warm green, cream, and gold visual system, responsive layouts, and original CSS game-box artwork.
+### Your collection. Your next game night.
+
+A responsive board game dashboard built with **React, TypeScript, and Vite**. Organize your shelf, find the right game for your group, and keep track of favorites lent to friends — all in your browser.
+
+[![CI](https://github.com/lucka605/board-game-shelf/actions/workflows/ci.yml/badge.svg)](https://github.com/lucka605/board-game-shelf/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Storage](https://img.shields.io/badge/Storage-localStorage-24604e)
+
+[Quick start](#getting-started) · [Features](#features) · [Architecture](#persistence-and-hooks) · [Tests](#verification)
+
+![BoardGameShelf desktop collection with eight games, summary cards, search and filters](docs/screenshots/collection-desktop.png)
+
+<details>
+<summary>See the login and mobile experience</summary>
+
+![BoardGameShelf login page](docs/screenshots/login-desktop.png)
+
+<img src="docs/screenshots/collection-mobile.png" width="300" alt="Responsive BoardGameShelf collection on a phone" />
+
+</details>
+
+> **Demo sign-in:** use any non-empty username and password. Authentication is simulated; do not enter a real password. This app stores its collection locally and does not provide real account security.
 
 ## Getting started
 
 Use a current Node.js version compatible with the installed Vite version (Node 22.12+ recommended) and npm.
 
-```powershell
-cd C:\Users\ASUS\Projects\board-game-shelf
-npm install
+```sh
+git clone https://github.com/lucka605/board-game-shelf.git
+cd board-game-shelf
+npm ci
 npm run dev
 ```
 
@@ -106,10 +129,12 @@ This is a demonstration, not real security. Any non-empty credentials are accept
 
 ## Verification
 
+GitHub Actions runs strict type checks, ESLint, a production build, unit/integration tests, and Chromium browser tests on pushes and pull requests. The workflow has read-only repository permissions. Browser failure artifacts are retained for troubleshooting.
+
+The local verification completed on 21 November 2026 passed **39 unit/integration tests** and **2 browser tests**. The workflow badge above shows the current GitHub result.
+
 ```sh
-npx tsc --noEmit
-npx tsc --noEmit -p tsconfig.app.json
-npx tsc --noEmit -p tsconfig.node.json
+npm run typecheck
 npm run lint
 npm run build
 npm test
